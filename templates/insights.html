@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Insights — VerifiNews</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="insights-page">
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="video-bg" autoplay muted loop playsinline>
+        <source src="{{ url_for('static', filename='assets/background.webm') }}" type="video/webm">
+    </video>
+    <div class="video-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <span class="logo-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <span class="logo-text">Verifi<span class="accent">News</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/#analyzer">Analyzer</a></li>
+                <li><a href="/history">History</a></li>
+                <li><a href="/logout" class="nav-logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Insights Container -->
+    <main class="insights-main">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="insights-header">
+                <div class="header-top-row">
+                    <button class="back-btn" onclick="window.history.back()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        Back to Results
+                    </button>
+                </div>
+                <h1 class="insights-title">Detailed Analysis Insights</h1>
+                <p class="insights-subtitle" id="articleTitle">Analyzing your submission...</p>
+            </div>
+
+            <!-- ===== DASHBOARD GRID ===== -->
+            <div class="dashboard-grid">
+
+                <!-- ROW 1: Top Metrics -->
+                <div class="dashboard-row row-metrics">
+
+                    <!-- CARD 1: Credibility Meter (Radial Gauge) -->
+                    <div class="dash-card credibility-card">
+                        <div class="dash-card-header">
+                            <div class="dash-card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                            </div>
+                            <h3>Credibility Score</h3>
+                        </div>
+                        <div class="dash-card-body">
+                            <div class="radial-gauge-wrapper">
+                                <svg class="radial-gauge" viewBox="0 0 200 200" id="radialGauge">
+                                    <!-- Background track -->
+                                    <circle class="gauge-track" cx="100" cy="100" r="85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14" stroke-linecap="round"
+                                        stroke-dasharray="401.92" stroke-dashoffset="100.48"
+                                        transform="rotate(135 100 100)"/>
+                                    <!-- Filled arc -->
+                                    <circle class="gauge-fill" cx="100" cy="100" r="85" fill="none" stroke="url(#gaugeGradient)" stroke-width="14" stroke-linecap="round"
+                                        stroke-dasharray="401.92" stroke-dashoffset="401.92"
+                                        transform="rotate(135 100 100)" id="gaugeFill"/>
+                                    <!-- Gradient definition -->
+                                    <defs>
+                                        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" id="gaugeStop1" stop-color="var(--primary)"/>
+                                            <stop offset="100%" id="gaugeStop2" stop-color="var(--accent)"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Center text -->
+                                    <text x="100" y="90" text-anchor="middle" class="gauge-score-text" id="gaugeScoreText">--</text>
+                                    <text x="100" y="110" text-anchor="middle" class="gauge-label-text">Credibility Score</text>
+                                </svg>
+                            </div>
+                            <div class="verdict-display" id="verdictDisplay">
+                                <span class="verdict-icon">⚠️</span>
+                                <span class="verdict-text">Analyzing...</span>
+                            </div>
+                            <div class="score-meter">
+                                <div class="meter-bar">
+                                    <div class="meter-fill" id="meterFill"></div>
+                                </div>
+                                <div class="meter-labels">
+                                    <span class="label-fake">Fake</span>
+                                    <span class="label-uncertain">Uncertain</span>
+                                    <span class="label-real">Likely Real</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: Credibility Breakdown Chart -->
+                    <div class="dash-card breakdown-card">
+                        <div class="dash-card-header">
+                            <div class="dash-card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                            </div>
+                            <h3>Credibility Breakdown</h3>
+                        </div>
+                        <div class="dash-card-body">
+                            <p class="card-description">Factors that influenced the final score</p>
+                            <div class="chart-container">
+                                <canvas id="breakdownChart"></canvas>
+                            </div>
+                            <div class="breakdown-legend" id="breakdownLegend"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ROW 2: Analysis Cards (side-by-side) -->
+                <div class="dashboard-row row-analysis" id="analysisRow">
+
+                    <!-- CARD: Sentence-Level Analysis (always visible) -->
+                    <div class="dash-card suspicious-card" id="suspiciousCard">
+                        <div class="dash-card-header">
+                            <div class="dash-card-icon icon-warning">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </div>
+                            <h3>Sentence-Level Analysis</h3>
+                            <span class="card-badge badge-warning" id="analysisBadge">AI Analysis</span>
+                        </div>
+                        <div class="dash-card-body">
+                            <p class="card-description">Each sentence analyzed for tone, accuracy, and emotional language</p>
+                            <div class="legend-box">
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:var(--danger)"></span>
+                                    <span>Misleading / Unverified</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:var(--warning)"></span>
+                                    <span>Emotional / Exaggeration</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:var(--success)"></span>
+                                    <span>Neutral / Verified</span>
+                                </div>
+                            </div>
+                            <div class="article-text-analysis" id="articleTextAnalysis"></div>
+                        </div>
+                    </div>
+
+                    <!-- CARD: Contradiction Detection (conditional) -->
+                    <div class="dash-card contradiction-card" id="contradictionCard" style="display:none;">
+                        <div class="dash-card-header">
+                            <div class="dash-card-icon icon-danger">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                            </div>
+                            <h3>Contradiction Analysis</h3>
+                            <span class="card-badge badge-danger">Fact Check</span>
+                        </div>
+                        <div class="dash-card-body">
+                            <p class="card-description">Comparing claims with verified reporting</p>
+                            <div id="contradictionsList" class="contradictions-list"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/insights.js') }}"></script>
+</body>
+</html>

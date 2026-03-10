@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerifiNews — Analysis History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="video-bg" autoplay muted loop playsinline>
+        <source src="{{ url_for('static', filename='assets/background.webm') }}" type="video/webm">
+    </video>
+    <div class="video-overlay"></div>
+
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <span class="logo-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <span class="logo-text">Verifi<span class="accent">News</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/#analyzer">Analyze</a></li>
+                <li><a href="/history" class="active">History</a></li>
+                <li><a href="/logout" class="nav-logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="history-main">
+        <div class="container">
+            <div class="history-header">
+                <h1 class="history-title">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Analysis History
+                </h1>
+                <p class="history-subtitle">Your recent news verification results</p>
+            </div>
+
+            <div id="historyLoading" class="history-loading">
+                <div class="spinner"></div>
+                <p>Loading your history...</p>
+            </div>
+
+            <div id="historyEmpty" class="history-empty" style="display:none;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <h3>No analyses yet</h3>
+                <p>Go to the <a href="/#analyzer">Analyzer</a> to verify your first news article.</p>
+            </div>
+
+            <div id="historyList" class="history-list" style="display:none;"></div>
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadHistory();
+    });
+
+    async function loadHistory() {
+        const loading = document.getElementById('historyLoading');
+        const empty = document.getElementById('historyEmpty');
+        const list = document.getElementById('historyList');
+
+        try {
+            const resp = await fetch('/api/history');
+            const data = await resp.json();
+            loading.style.display = 'none';
+
+            if (!data.history || data.history.length === 0) {
+                empty.style.display = 'flex';
+                return;
+            }
+
+            list.style.display = 'grid';
+            list.innerHTML = data.history.map(item => {
+                const date = item.created_at ? new Date(item.created_at).toLocaleString() : 'Unknown';
+                const verdictClass = item.is_real ? 'verdict-real' : 'verdict-fake';
+                const verdictIcon = item.is_real
+                    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>'
+                    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+
+                return `
+                <div class="history-card" data-id="${item.id}">
+                    <div class="history-card-top">
+                        <span class="history-verdict ${verdictClass}">
+                            ${verdictIcon}
+                            ${item.prediction}
+                        </span>
+                        <span class="history-confidence">${item.confidence}%</span>
+                    </div>
+                    <p class="history-text">${escapeHtml(item.input_text)}${item.input_text.length >= 150 ? '...' : ''}</p>
+                    <div class="history-meta">
+                        <span class="history-date">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            ${date}
+                        </span>
+                        <div class="history-actions">
+                            <button class="history-btn-view" onclick="viewAnalysis('${item.id}')" title="View Details">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button class="history-btn-delete" onclick="deleteAnalysis('${item.id}')" title="Delete">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="history-scores">
+                        <span class="score-pill" title="ML Confidence">ML ${item.ml_confidence || '—'}%</span>
+                        <span class="score-pill" title="AI Confidence">AI ${item.gemini_confidence || '—'}%</span>
+                        <span class="score-pill" title="News Match">News ${item.news_match_score || 0}%</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+        } catch (err) {
+            loading.innerHTML = '<p style="color: var(--danger);">Failed to load history.</p>';
+        }
+    }
+
+    async function viewAnalysis(id) {
+        try {
+            const resp = await fetch(`/api/history/${id}`);
+            const data = await resp.json();
+            if (data.error) return;
+            // Store in sessionStorage and open insights page
+            sessionStorage.setItem('analysisData', JSON.stringify(data));
+            window.location.href = '/insights';
+        } catch (err) {
+            console.error('Failed to load analysis:', err);
+        }
+    }
+
+    async function deleteAnalysis(id) {
+        if (!confirm('Delete this analysis from your history?')) return;
+        try {
+            const resp = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+            const data = await resp.json();
+            if (data.success) {
+                const card = document.querySelector(`.history-card[data-id="${id}"]`);
+                if (card) {
+                    card.style.animation = 'fadeOut .3s ease forwards';
+                    setTimeout(() => {
+                        card.remove();
+                        if (document.querySelectorAll('.history-card').length === 0) {
+                            document.getElementById('historyList').style.display = 'none';
+                            document.getElementById('historyEmpty').style.display = 'flex';
+                        }
+                    }, 300);
+                }
+            }
+        } catch (err) {
+            console.error('Failed to delete:', err);
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    </script>
+</body>
+</html>
