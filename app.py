@@ -1256,5 +1256,7 @@ def api_history_delete(analysis_id):
 # Entry point
 # ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+# For Vercel deployment, do NOT run app.run()
+# Vercel imports 'app' from this file
+# if __name__ == "__main__":
+#     app.run(debug=True, host="127.0.0.1", port=5000)
