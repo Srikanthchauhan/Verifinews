@@ -36,8 +36,7 @@ Thumbs.db
 desktop.ini
 
 # ---------- Model Files (large) ----------
-*.sav
-*.pkl
+# *.sav and *.pkl are intentionally tracked so Vercel can use them
 *.h5
 
 # ---------- Logs ----------

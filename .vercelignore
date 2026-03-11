@@ -1,0 +1,54 @@
+# Exclude files that are not needed at runtime to reduce deployment size
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets (set these in Vercel dashboard instead)
+.env
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Raw datasets (not needed at runtime)
+liar_dataset/
+data/
+train.csv
+valid.csv
+test.csv
+
+# Training / development scripts
+train_model.py
+DataPrep.py
+FeatureSelection.py
+classifier.py
+prediction.py
+front.py
+
+# Notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Images / docs
+images/
+docs/
+
+# Misc legacy files
+my_model
+git
+index
+animate.css
+bootstrap.css
+bootstrap.min.css
+font.css
+li-scroller.css
+project.css
+theme.css
+_config.yml
+*.md
+*.log
+*.bak
+*.tmp
